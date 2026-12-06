@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": true,
+    "id": "place_dayton",
+    "slug": "dayton-oh",
+    "name": "Dayton, Ohio",
+    "summary": "Fixture place page for a made-up cluster of home-golf rooms around Dayton.",
+    "region": "OH",
+    "country": "US"
+  },
+  {
+    "fixture": true,
+    "id": "place_springfield",
+    "slug": "springfield-oh",
+    "name": "Springfield, Ohio",
+    "summary": "Fixture place whose only listing is stale, so the geo hub must not be generated.",
+    "region": "OH",
+    "country": "US"
+  }
+]

@@ -1,0 +1,112 @@
+---
+import manifest from '@sitekit/manifest';
+import Layout from '../components/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FactList from '../components/FactList.astro';
+import FaqList from '../components/FaqList.astro';
+import Disclosure from '../components/Disclosure.astro';
+import OfferLink from '../components/OfferLink.astro';
+import ClaimLink from '../components/ClaimLink.astro';
+import ListingAside from '@sitekit/slot/ListingAside';
+
+export function getStaticPaths() {
+  return manifest.pages
+    .filter((page) => page.kind === 'listing')
+    .map((page) => ({ params: page.params, props: { page } }));
+}
+
+const { page } = Astro.props;
+const profile = page.profile === 'dealer' ? 'Dealer' : 'Venue';
+---
+
+<Layout page={page}>
+  <article>
+    <Breadcrumbs crumbs={page.breadcrumbs} />
+    {
+      page.tombstone ? (
+        <>
+          <h1>{page.title}</h1>
+          <p class="tombstone">
+            This listing is closed. The page is a 410 tombstone so the old URL is not reused as a doorway page.
+          </p>
+        </>
+      ) : (
+        <>
+          <p class="kicker">{profile}</p>
+          {page.status === 'temporarily-closed' && <p class="banner">Temporarily closed.</p>}
+          <h1>{page.title}</h1>
+          {page.distinctive && <p class="distinctive">{page.distinctive}</p>}
+          <FactList facts={page.facts} />
+          {
+            page.fieldNote && (
+              <blockquote>
+                <p>{page.fieldNote.text}</p>
+                <footer>
+                  Field note by {page.fieldNote.reviewedBy}, {page.fieldNote.reviewedAt}
+                </footer>
+              </blockquote>
+            )
+          }
+          <FaqList faqs={page.faqs} />
+          {
+            page.showDisclosure && <Disclosure text={manifest.monetization.disclosure} />
+          }
+          {
+            page.offers.length > 0 && (
+              <ul class="offers">
+                {page.offers.map((offer) => (
+                  <li>
+                    <OfferLink
+                      href={offer.url}
+                      label={offer.label}
+                      merchant={offer.merchant}
+                      price={offer.price}
+                      currency={offer.priceCurrency}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          {
+            page.related.length > 0 && (
+              <nav aria-label="Related">
+                <ul class="related">
+                  {page.related.map((link) => (
+                    <li>
+                      <a href={link.path}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )
+          }
+          {
+            page.sources.length > 0 && (
+              <details class="sources">
+                <summary>Sources</summary>
+                <ul>
+                  {page.sources.map((source) => (
+                    <li>
+                      <a href={source.url} rel="nofollow noopener noreferrer">
+                        {source.title ?? source.id}
+                      </a>
+                      <span class="meta">
+                        {' '}
+                        retrieved {source.retrievedAt}, {source.license}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )
+          }
+          {manifest.monetization.claimEnabled && (
+            <ClaimLink href={manifest.monetization.claimHref} label={manifest.monetization.claimLabel} />
+          )}
+          <ListingAside />
+        </>
+      )
+    }
+  </article>
+</Layout>

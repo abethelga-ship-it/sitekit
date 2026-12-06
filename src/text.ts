@@ -1,0 +1,172 @@
+import type { AttrDef, HoursSpan } from './types.js';
+
+export function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+export function plainParagraphs(value: string): string {
+  const blocks = value
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+  return blocks
+    .map((block) => `<p>${escapeHtml(block).replaceAll('\n', '<br />')}</p>`)
+    .join('\n');
+}
+
+export function metaDescription(value: string, max = 160): string {
+  const flat = value.replace(/\s+/g, ' ').trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max - 1);
+  const word = cut.replace(/\s+\S*$/, '');
+  return `${word || cut}…`;
+}
+
+export function isPresent(value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'boolean') return true;
+  if (Array.isArray(value)) return value.length > 0;
+  return false;
+}
+
+function isHours(value: unknown): value is HoursSpan[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (span) =>
+        typeof span === 'object' &&
+        span !== null &&
+        'day' in span &&
+        'opens' in span &&
+        'closes' in span,
+    )
+  );
+}
+
+export function displayValue(def: AttrDef, value: unknown): string {
+  if (!isPresent(value)) return '';
+  switch (def.type) {
+    case 'number': {
+      const unit = def.unit ? ` ${def.unit}` : '';
+      return `${String(value)}${unit}`;
+    }
+    case 'boolean':
+      return value === true ? 'Yes' : 'No';
+    case 'stringList':
+      return Array.isArray(value) ? value.map((item) => String(item)).join(', ') : String(value);
+    case 'hours':
+      if (!isHours(value)) return '';
+      return value.map((span) => `${span.day} ${span.opens}–${span.closes}`).join('; ');
+    default:
+      return String(value);
+  }
+}
+
+const SAFE_LINK = /^(https?:\/\/|\/|#)/i;
+
+function inline(source: string): string {
+  let html = escapeHtml(source);
+  html = html.replace(/`([^`]+)`/g, (_match, code: string) => `<code>${code}</code>`);
+  html = html.replace(
+    /\[([^\]]+)\]\(([^)\s]+)\)/g,
+    (_match, label: string, href: string) => {
+      const decoded = href
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"');
+      if (!SAFE_LINK.test(decoded)) return label;
+      const safeHref = escapeHtml(decoded);
+      const external = decoded.startsWith('http');
+      const rel = external ? ' rel="nofollow noopener noreferrer"' : '';
+      const target = external ? ' target="_blank"' : '';
+      return `<a href="${safeHref}"${rel}${target}>${label}</a>`;
+    },
+  );
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/(^|[^\*])\*([^*]+)\*/g, '$1<em>$2</em>');
+  return html;
+}
+
+/**
+ * A small Markdown subset: headings, paragraphs, lists, fenced code, links, emphasis.
+ * Raw HTML is escaped. Non-http(s) links are left as text.
+ */
+export function renderMarkdown(source: string): string {
+  const lines = source.replaceAll('\r\n', '\n').split('\n');
+  const blocks: string[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index] ?? '';
+    if (line.trim() === '') {
+      index += 1;
+      continue;
+    }
+    if (line.startsWith('```')) {
+      const code: string[] = [];
+      index += 1;
+      while (index < lines.length && !(lines[index] ?? '').startsWith('```')) {
+        code.push(lines[index] ?? '');
+        index += 1;
+      }
+      if (index < lines.length) index += 1;
+      blocks.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+      continue;
+    }
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    if (heading?.[1] && heading[2]) {
+      const level = heading[1].length + 1;
+      blocks.push(`<h${level}>${inline(heading[2].trim())}</h${level}>`);
+      index += 1;
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      const items: string[] = [];
+      while (index < lines.length && /^[-*]\s+/.test(lines[index] ?? '')) {
+        items.push(`<li>${inline((lines[index] ?? '').replace(/^[-*]\s+/, ''))}</li>`);
+        index += 1;
+      }
+      blocks.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (index < lines.length && /^\d+\.\s+/.test(lines[index] ?? '')) {
+        items.push(`<li>${inline((lines[index] ?? '').replace(/^\d+\.\s+/, ''))}</li>`);
+        index += 1;
+      }
+      blocks.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+    const paragraph: string[] = [];
+    while (index < lines.length) {
+      const next = lines[index] ?? '';
+      if (
+        next.trim() === '' ||
+        next.startsWith('```') ||
+        next.startsWith('#') ||
+        /^[-*]\s+/.test(next) ||
+        /^\d+\.\s+/.test(next)
+      ) {
+        break;
+      }
+      paragraph.push(next);
+      index += 1;
+    }
+    blocks.push(`<p>${inline(paragraph.join(' '))}</p>`);
+  }
+
+  return blocks.join('\n');
+}
+
+export function safeJsonLd(value: unknown): string {
+  return JSON.stringify(value).replaceAll('<', '\\u003c');
+}

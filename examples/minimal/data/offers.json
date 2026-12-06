@@ -1,0 +1,13 @@
+[
+  {
+    "fixture": true,
+    "id": "off_trackman",
+    "label": "FixtureTrack Io at Fixture Mart",
+    "url": "https://shop.fixture.example/trackman-io",
+    "merchant": "Fixture Mart",
+    "price": "4999",
+    "priceCurrency": "USD",
+    "availability": "InStock",
+    "relates_to": { "type": "product", "id": "prod_trackman" }
+  }
+]

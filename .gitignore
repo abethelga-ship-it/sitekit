@@ -1,0 +1,8 @@
+node_modules/
+.astro/
+.sitekit/
+examples/minimal/dist/
+examples/minimal/.astro/
+examples/minimal/.sitekit/
+*.log
+.DS_Store

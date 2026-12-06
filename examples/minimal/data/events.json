@@ -1,0 +1,21 @@
+[
+  {
+    "fixture": true,
+    "id": "evt_open",
+    "slug": "fixture-open-house",
+    "name": "Fixture open house",
+    "summary": "A fake open house at the imaginary Fairway Lab. Do not attend. The building is not there.",
+    "start": "2026-12-12",
+    "place": "place_dayton",
+    "draft": false
+  },
+  {
+    "fixture": true,
+    "id": "evt_secret",
+    "slug": "secret-event",
+    "name": "Secret draft event",
+    "summary": "This draft event must never be built into a public page, even though the summary is long enough.",
+    "start": "2026-12-20",
+    "draft": true
+  }
+]

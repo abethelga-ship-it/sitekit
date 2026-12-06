@@ -1,0 +1,49 @@
+{
+  "fixture": true,
+  "id": "lst_cedar",
+  "slug": "cedar-screen",
+  "name": "Cedar Screen",
+  "profile": "venue",
+  "status": "open",
+  "categories": ["cat_indoor"],
+  "places": ["place_dayton"],
+  "distinctive": "A fictional single-bay screen in a Dayton garage that exists only in this fixture.",
+  "attributes": {
+    "ceiling_height_ft": {
+      "value": 10,
+      "src": ["src_brochure"],
+      "verified_at": "2026-11-18",
+      "method": "source-confirmed"
+    },
+    "launch_monitor": {
+      "value": "Wall Sensor 2",
+      "src": ["src_city"],
+      "verified_at": "2026-11-12",
+      "method": "hand-researched"
+    },
+    "bay_count": {
+      "value": 1,
+      "src": ["src_brochure"],
+      "verified_at": "2026-11-18",
+      "method": "source-confirmed"
+    },
+    "streetAddress": {
+      "value": "200 Fixture Lane",
+      "src": ["src_city"],
+      "verified_at": "2026-11-12",
+      "method": "hand-researched"
+    },
+    "latitude": {
+      "value": 39.74,
+      "src": ["src_osm"],
+      "verified_at": "2026-10-02",
+      "method": "osm"
+    },
+    "longitude": {
+      "value": -84.19,
+      "src": ["src_osm"],
+      "verified_at": "2026-10-02",
+      "method": "osm"
+    }
+  }
+}

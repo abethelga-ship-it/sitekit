@@ -1,0 +1,54 @@
+---
+import manifest from '@sitekit/manifest';
+import Layout from '../components/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Disclosure from '../components/Disclosure.astro';
+import GuideAside from '@sitekit/slot/GuideAside';
+
+export function getStaticPaths() {
+  return manifest.pages
+    .filter((page) => page.kind === 'guide')
+    .map((page) => ({ params: page.params, props: { page } }));
+}
+
+const { page } = Astro.props;
+---
+
+<Layout page={page}>
+  <article>
+    <Breadcrumbs crumbs={page.breadcrumbs} />
+    <p class="kicker">{page.steps.length > 0 ? 'How to' : 'Guide'}</p>
+    <h1>{page.title}</h1>
+    {
+      page.reviewedBy && (
+        <p class="meta">
+          Reviewed by {page.reviewedBy}
+          {page.reviewedAt ? ` on ${page.reviewedAt}` : ''}
+        </p>
+      )
+    }
+    {page.showDisclosure && <Disclosure text={manifest.monetization.disclosure} />}
+    {page.steps.length > 0 && (
+      <ol class="steps">
+        {page.steps.map((step) => (
+          <li>
+            <strong>{step.name}.</strong> {step.text}
+          </li>
+        ))}
+      </ol>
+    )}
+    {page.bodyHtml && <div class="body" set:html={page.bodyHtml} />}
+    {
+      page.related.length > 0 && (
+        <ul class="related">
+          {page.related.map((link) => (
+            <li>
+              <a href={link.path}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <GuideAside />
+  </article>
+</Layout>

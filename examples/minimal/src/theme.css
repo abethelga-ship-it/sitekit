@@ -1,0 +1,4 @@
+/* Loaded through the sitekit theme slot. Tokens in sitekit.config.ts win when both set a variable. */
+body {
+  font-feature-settings: 'kern';
+}

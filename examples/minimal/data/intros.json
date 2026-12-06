@@ -1,0 +1,11 @@
+[
+  {
+    "fixture": true,
+    "id": "intro_indoor_dayton",
+    "category": "cat_indoor",
+    "place": "place_dayton",
+    "intro": "This fixture intro was reviewed so the indoor-simulator page for Dayton can exist. Every room named on it is invented for the engine test and should not be visited.",
+    "reviewed_by": "Fixture Editor",
+    "reviewed_at": "2026-11-02"
+  }
+]

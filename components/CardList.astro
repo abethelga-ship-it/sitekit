@@ -1,0 +1,25 @@
+---
+import type { ListItemView } from '../src/types.ts';
+
+interface Props {
+  items: ListItemView[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <ul class="card-list">
+      {items.map((item) => (
+        <li>
+          <a href={item.path}>
+            <strong>{item.title}</strong>
+            {item.meta && <span class="meta">{item.meta}</span>}
+            <span class="summary">{item.summary}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

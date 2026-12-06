@@ -1,0 +1,16 @@
+[
+  {
+    "fixture": true,
+    "id": "cat_indoor",
+    "slug": "indoor-simulators",
+    "name": "Indoor simulators",
+    "summary": "Fixture category for imaginary indoor golf rooms. Not a real market segment."
+  },
+  {
+    "fixture": true,
+    "id": "cat_putting",
+    "slug": "putting-greens",
+    "name": "Putting greens",
+    "summary": "Fixture category with no qualifying listings, so the hub must not be generated."
+  }
+]

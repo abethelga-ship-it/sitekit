@@ -1,0 +1,37 @@
+{
+  "fixture": true,
+  "id": "lst_closed",
+  "slug": "closed-clubhouse",
+  "name": "Closed Clubhouse",
+  "profile": "venue",
+  "status": "closed",
+  "categories": ["cat_indoor"],
+  "places": ["place_dayton"],
+  "distinctive": "A fixture simulator that has closed. The page should be a 410 tombstone, not a sales page.",
+  "attributes": {
+    "ceiling_height_ft": {
+      "value": 9,
+      "src": ["src_owner"],
+      "verified_at": "2026-11-01",
+      "method": "owner-confirmed"
+    },
+    "launch_monitor": {
+      "value": "Retired Unit",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-01",
+      "method": "owner-confirmed"
+    },
+    "bay_count": {
+      "value": 1,
+      "src": ["src_owner"],
+      "verified_at": "2026-11-01",
+      "method": "owner-confirmed"
+    },
+    "streetAddress": {
+      "value": "400 Fixture Lane",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-01",
+      "method": "owner-confirmed"
+    }
+  }
+}

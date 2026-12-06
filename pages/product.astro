@@ -1,0 +1,57 @@
+---
+import manifest from '@sitekit/manifest';
+import Layout from '../components/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FactList from '../components/FactList.astro';
+import Disclosure from '../components/Disclosure.astro';
+import OfferLink from '../components/OfferLink.astro';
+import ProductAside from '@sitekit/slot/ProductAside';
+
+export function getStaticPaths() {
+  return manifest.pages
+    .filter((page) => page.kind === 'product')
+    .map((page) => ({ params: page.params, props: { page } }));
+}
+
+const { page } = Astro.props;
+---
+
+<Layout page={page}>
+  <article>
+    <Breadcrumbs crumbs={page.breadcrumbs} />
+    <p class="kicker">Product</p>
+    <h1>{page.title}</h1>
+    {page.introHtml && <div set:html={page.introHtml} />}
+    <FactList facts={page.facts} />
+    {page.showDisclosure && <Disclosure text={manifest.monetization.disclosure} />}
+    {
+      page.offers.length > 0 && (
+        <ul class="offers">
+          {page.offers.map((offer) => (
+            <li>
+              <OfferLink
+                href={offer.url}
+                label={offer.label}
+                merchant={offer.merchant}
+                price={offer.price}
+                currency={offer.priceCurrency}
+              />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      page.related.length > 0 && (
+        <ul class="related">
+          {page.related.map((link) => (
+            <li>
+              <a href={link.path}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <ProductAside />
+  </article>
+</Layout>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  merchant?: string;
+  price?: string;
+  currency?: string;
+}
+
+const { href, label, merchant, price, currency } = Astro.props;
+---
+
+<a class="offer" href={href} rel="sponsored nofollow noopener noreferrer" target="_blank">
+  <span>{label}</span>
+  {price && <span class="price">{price}{currency ? ` ${currency}` : ''}</span>}
+  {merchant && <span class="merchant">{merchant}</span>}
+</a>

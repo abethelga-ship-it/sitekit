@@ -1,0 +1,16 @@
+---
+import manifest from '@sitekit/manifest';
+---
+
+<footer class="site-footer">
+  <p>{manifest.site.owner}</p>
+  {
+    manifest.monetization.affiliateEnabled && (
+      <p>{manifest.monetization.disclosure}</p>
+    )
+  }
+  <nav aria-label="Site files">
+    <a href="/llms.txt">llms.txt</a>
+    <a href="/sitemap.xml">Sitemap</a>
+  </nav>
+</footer>

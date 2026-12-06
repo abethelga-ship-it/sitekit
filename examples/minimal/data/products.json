@@ -1,0 +1,32 @@
+[
+  {
+    "fixture": true,
+    "id": "prod_trackman",
+    "slug": "trackman-io",
+    "name": "FixtureTrack Io",
+    "brand": "brand_fixtureco",
+    "description": "A made-up ceiling-mounted launch monitor used only to prove product pages. It does not exist and nobody sells it.",
+    "attributes": {
+      "msrp_usd": {
+        "value": 4999,
+        "src": ["src_brochure"],
+        "verified_at": "2026-11-18",
+        "method": "source-confirmed"
+      },
+      "release_year": {
+        "value": 2024,
+        "src": ["src_brochure"],
+        "verified_at": "2026-11-18",
+        "method": "source-confirmed"
+      }
+    }
+  },
+  {
+    "fixture": true,
+    "id": "prod_thin",
+    "slug": "thin-mat",
+    "name": "Thin Mat",
+    "brand": "brand_fixtureco",
+    "description": "Too thin."
+  }
+]

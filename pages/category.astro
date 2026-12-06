@@ -1,0 +1,17 @@
+---
+import manifest from '@sitekit/manifest';
+import Layout from '../components/Layout.astro';
+import Hub from '../components/Hub.astro';
+
+export function getStaticPaths() {
+  return manifest.pages
+    .filter((page) => page.kind === 'category')
+    .map((page) => ({ params: page.params, props: { page } }));
+}
+
+const { page } = Astro.props;
+---
+
+<Layout page={page}>
+  <Hub page={page} />
+</Layout>

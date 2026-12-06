@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": true,
+    "id": "faq_real",
+    "question": "Is any of this real?",
+    "answer": "No. Fixture Fairway is sample data for the sitekit engine. Do not visit, buy, or call."
+  },
+  {
+    "fixture": true,
+    "id": "faq_pages",
+    "question": "Why are some records missing?",
+    "answer": "Drafts, thin listings, and hubs under the niche thresholds are kept in the data and left out of the build."
+  },
+  {
+    "fixture": true,
+    "id": "faq_links",
+    "question": "Are the shop links real offers?",
+    "answer": "No. They are fixture affiliate slots so the engine can mark them sponsored and nofollow."
+  }
+]
