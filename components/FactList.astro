@@ -1,0 +1,22 @@
+---
+import type { FactView } from '../src/types.ts';
+
+interface Props {
+  facts: FactView[];
+}
+
+const { facts } = Astro.props;
+---
+
+{
+  facts.length > 0 && (
+    <dl class="facts">
+      {facts.map((fact) => (
+        <>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </>
+      ))}
+    </dl>
+  )
+}

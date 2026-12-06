@@ -1,0 +1,37 @@
+{
+  "fixture": true,
+  "id": "lst_old",
+  "slug": "old-catalog",
+  "name": "Old Catalog Sim",
+  "profile": "venue",
+  "status": "open",
+  "categories": ["cat_indoor"],
+  "places": ["place_springfield"],
+  "distinctive": "A stale fixture whose facts were last checked in 2024, so it must not get a page.",
+  "attributes": {
+    "ceiling_height_ft": {
+      "value": 11,
+      "src": ["src_owner"],
+      "verified_at": "2024-01-15",
+      "method": "owner-confirmed"
+    },
+    "launch_monitor": {
+      "value": "Catalog Ghost",
+      "src": ["src_owner"],
+      "verified_at": "2024-01-15",
+      "method": "owner-confirmed"
+    },
+    "bay_count": {
+      "value": 1,
+      "src": ["src_owner"],
+      "verified_at": "2024-01-15",
+      "method": "owner-confirmed"
+    },
+    "streetAddress": {
+      "value": "1 Stale Street",
+      "src": ["src_owner"],
+      "verified_at": "2024-01-15",
+      "method": "owner-confirmed"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+---
+import type { PublicPage } from '../src/types.ts';
+import Breadcrumbs from './Breadcrumbs.astro';
+import CardList from './CardList.astro';
+
+interface Props {
+  page: PublicPage;
+}
+
+const { page } = Astro.props;
+---
+
+<article>
+  <Breadcrumbs crumbs={page.breadcrumbs} />
+  <h1>{page.title}</h1>
+  {page.introHtml && <div class="intro" set:html={page.introHtml} />}
+  {
+    page.reviewedBy && (
+      <p class="meta">
+        Reviewed by {page.reviewedBy}
+        {page.reviewedAt ? ` on ${page.reviewedAt}` : ''}
+      </p>
+    )
+  }
+  <CardList items={page.items} />
+  {
+    page.groups.map((group) => (
+      <section>
+        <h2>{group.label}</h2>
+        <CardList items={group.items} />
+      </section>
+    ))
+  }
+</article>

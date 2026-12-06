@@ -1,0 +1,11 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<aside class="disclosure" role="note">
+  <p><strong>Affiliate disclosure.</strong> {text}</p>
+</aside>

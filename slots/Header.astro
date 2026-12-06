@@ -1,0 +1,16 @@
+---
+import manifest from '@sitekit/manifest';
+---
+
+<header class="site-header">
+  <a class="brand" href="/">{manifest.site.name}</a>
+  {
+    manifest.nav.length > 0 && (
+      <nav aria-label="Sections">
+        {manifest.nav.map((item) => (
+          <a href={item.path}>{item.label}</a>
+        ))}
+      </nav>
+    )
+  }
+</header>

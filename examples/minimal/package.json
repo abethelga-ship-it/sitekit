@@ -1,0 +1,17 @@
+{
+  "name": "@sitekit/example-minimal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "validate": "sitekit validate",
+    "gate": "sitekit gate",
+    "build": "sitekit build",
+    "report": "sitekit report"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "sitekit": "file:../.."
+  }
+}

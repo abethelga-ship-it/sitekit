@@ -1,0 +1,66 @@
+{
+  "name": "sitekit",
+  "version": "0.1.0",
+  "description": "Shared Astro engine for deep niche directory and info sites. Sites configure a niche; sitekit builds the static pages.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abethelga-ship-it/sitekit.git"
+  },
+  "bin": {
+    "sitekit": "./bin/sitekit.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./astro": {
+      "types": "./dist/integration.d.ts",
+      "import": "./dist/integration.js"
+    },
+    "./components/*": "./components/*",
+    "./pages/*": "./pages/*",
+    "./styles/*": "./styles/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "pages",
+    "components",
+    "styles",
+    "slots",
+    "scripts/prepare.mjs",
+    "README.md",
+    "ARCHITECTURE.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "node scripts/prepare.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.ts",
+    "example:validate": "npm run validate --prefix examples/minimal",
+    "example:gate": "npm run gate --prefix examples/minimal",
+    "example:report": "npm run report --prefix examples/minimal",
+    "example:build": "npm run build --prefix examples/minimal",
+    "example:check": "node scripts/check-example-dist.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  },
+  "peerDependencies": {
+    "astro": ">=5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "astro": "^7.4.14",
+    "typescript": "~5.9.3"
+  }
+}

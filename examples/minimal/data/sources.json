@@ -1,0 +1,46 @@
+[
+  {
+    "fixture": true,
+    "id": "src_owner",
+    "url": "https://owner.fixture.example/confirm",
+    "retrieved_at": "2026-11-20",
+    "license": "fixture-statement",
+    "title": "Fixture owner statement",
+    "publisher": "Fixture Owner"
+  },
+  {
+    "fixture": true,
+    "id": "src_brochure",
+    "url": "https://brochure.fixture.example/sim",
+    "retrieved_at": "2026-11-18",
+    "license": "fixture-brochure",
+    "title": "Fixture brochure",
+    "publisher": "Fixture Press"
+  },
+  {
+    "fixture": true,
+    "id": "src_city",
+    "url": "https://guide.fixture.example/dayton",
+    "retrieved_at": "2026-11-12",
+    "license": "fixture-city-guide",
+    "title": "Fixture city guide",
+    "publisher": "Fixture Guide"
+  },
+  {
+    "fixture": true,
+    "id": "src_osm",
+    "url": "https://osm.fixture.example/node/1",
+    "retrieved_at": "2026-10-02",
+    "license": "ODbL-fixture",
+    "title": "Fixture map node",
+    "publisher": "Fixture Map"
+  },
+  {
+    "fixture": true,
+    "id": "src_unused",
+    "url": "https://unused.fixture.example/note",
+    "retrieved_at": "2026-10-01",
+    "license": "fixture-unused",
+    "title": "Unused fixture source"
+  }
+]

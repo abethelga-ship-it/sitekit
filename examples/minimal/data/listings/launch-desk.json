@@ -1,0 +1,44 @@
+{
+  "fixture": true,
+  "id": "lst_desk",
+  "slug": "launch-desk",
+  "name": "Launch Desk",
+  "profile": "dealer",
+  "status": "open",
+  "categories": ["cat_indoor"],
+  "places": ["place_dayton"],
+  "brand": "brand_fixtureco",
+  "distinctive": "An invented Dayton showroom that sells fixture launch monitors and does not have a floor.",
+  "attributes": {
+    "showroom": {
+      "value": "Appointment-only fixture showroom",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "serviceArea": {
+      "value": "Dayton, Ohio (fixture)",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "streetAddress": {
+      "value": "300 Fixture Lane",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "telephone": {
+      "value": "+1-555-0100",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "addressLocality": {
+      "value": "Dayton",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: git diff --exit-code -- dist
+      - run: npm ci --prefix examples/minimal
+      - run: npm test
+      - run: npm run example:validate
+      - run: npm run example:gate
+      - run: npm run example:report
+      - run: npm run example:build
+      - run: node scripts/check-example-dist.mjs

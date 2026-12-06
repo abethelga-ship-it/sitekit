@@ -1,0 +1,81 @@
+---
+import type { PublicPage } from '../src/types.ts';
+import manifest from '@sitekit/manifest';
+import JsonLd from './JsonLd.astro';
+import Header from '@sitekit/slot/Header';
+import Footer from '@sitekit/slot/Footer';
+import '../styles/base.css';
+import '@sitekit/theme.css';
+
+interface Props {
+  page: PublicPage;
+}
+
+const { page } = Astro.props;
+const theme = manifest.theme;
+const style = [
+  `--sk-bg:${theme.colorBg}`,
+  `--sk-ink:${theme.colorInk}`,
+  `--sk-muted:${theme.colorMuted}`,
+  `--sk-line:${theme.colorLine}`,
+  `--sk-accent:${theme.colorAccent}`,
+  `--sk-accent-ink:${theme.colorAccentInk}`,
+  `--sk-warn:${theme.colorWarn}`,
+  `--sk-serif:${theme.fontSerif}`,
+  `--sk-sans:${theme.fontSans}`,
+].join(';');
+const title = page.kind === 'home' ? page.title : `${page.title} · ${manifest.site.name}`;
+const robots = page.tombstone ? 'noindex, nofollow' : page.noindex ? 'noindex, follow' : 'index, follow';
+const showAd =
+  manifest.monetization.showAd &&
+  !page.tombstone &&
+  (page.kind === 'listing' || page.kind === 'product' || page.kind === 'guide' || page.kind === 'category');
+---
+
+<!doctype html>
+<html lang={manifest.site.locale} style={style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={page.description} />
+    <link rel="canonical" href={page.canonical} />
+    <meta name="robots" content={robots} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={page.canonical} />
+    <meta property="og:type" content={page.kind === 'guide' ? 'article' : 'website'} />
+    <meta property="og:locale" content={manifest.site.locale.replace('-', '_')} />
+    <JsonLd graph={page.jsonLd} />
+    {
+      manifest.monetization.adsenseClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${manifest.monetization.adsenseClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class={page.kind}>
+    <a class="skip" href="#content">Skip to content</a>
+    <Header />
+    {
+      manifest.site.fixture && (
+        <p class="fixture-banner">Fixture data for engine tests. Nothing here is a real business, product, or offer.</p>
+      )
+    }
+    <main id="content">
+      <slot />
+      {
+        showAd && (
+          <aside class="ad-slot" data-provider={manifest.monetization.adProvider} aria-label="Advertisement">
+            Advertisement slot ({manifest.monetization.adProvider}). No ad script is loaded until a client id is set.
+          </aside>
+        )
+      }
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,99 @@
+{
+  "fixture": true,
+  "id": "lst_fairway",
+  "slug": "fairway-lab",
+  "name": "Fairway Lab",
+  "profile": "venue",
+  "status": "open",
+  "categories": ["cat_indoor"],
+  "places": ["place_dayton"],
+  "featured": true,
+  "distinctive": "A made-up Dayton bay with one fake launch monitor and a ceiling tall enough for a foam driver.",
+  "field_note": {
+    "text": "Fixture field note: the editor stood in the imaginary bay and confirmed the screen is a painted wall.",
+    "reviewed_by": "Fixture Editor",
+    "reviewed_at": "2026-11-20"
+  },
+  "faqs": [
+    {
+      "id": "faq_ceiling",
+      "question": "How tall is the fixture bay?",
+      "answer": "The fixture notes list a 12.5 foot ceiling, which clears a foam driver and nothing more serious.",
+      "fact_ids": ["ceiling_height_ft"]
+    },
+    {
+      "id": "faq_screen",
+      "question": "How wide is the screen?",
+      "answer": "The fixture lists a 150 inch screen. It is a painted wall, not a product you can buy.",
+      "fact_ids": ["screen_size_in"]
+    },
+    {
+      "id": "faq_bays",
+      "question": "How many bays are there?",
+      "answer": "The fixture says two bays. Both are imaginary and exist only so this page can reach T2.",
+      "fact_ids": ["bay_count"]
+    }
+  ],
+  "attributes": {
+    "ceiling_height_ft": {
+      "value": 12.5,
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "screen_size_in": {
+      "value": 150,
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "launch_monitor": {
+      "value": "FixtureTrack One",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "bay_count": {
+      "value": 2,
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "streetAddress": {
+      "value": "100 Fixture Lane",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "addressLocality": {
+      "value": "Dayton",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "addressRegion": {
+      "value": "OH",
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    },
+    "latitude": {
+      "value": 39.7,
+      "src": ["src_osm"],
+      "verified_at": "2026-10-02",
+      "method": "osm"
+    },
+    "longitude": {
+      "value": -84.2,
+      "src": ["src_osm"],
+      "verified_at": "2026-10-02",
+      "method": "osm"
+    },
+    "openingHours": {
+      "value": [{ "day": "Saturday", "opens": "10:00", "closes": "18:00" }],
+      "src": ["src_owner"],
+      "verified_at": "2026-11-20",
+      "method": "owner-confirmed"
+    }
+  }
+}

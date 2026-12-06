@@ -1,0 +1,14 @@
+---
+import { safeJsonLd } from '../src/text.ts';
+
+interface Props {
+  graph: unknown[];
+}
+
+const json = safeJsonLd({
+  '@context': 'https://schema.org',
+  '@graph': Astro.props.graph,
+});
+---
+
+<script type="application/ld+json" set:html={json}></script>
