@@ -91,6 +91,9 @@ export interface Product {
     description: string;
     draft: boolean;
     distinctive?: string;
+    image?: string;
+    mpn?: string;
+    sku?: string;
     faqs: ListingFaq[];
     attributes: Record<string, Attributed>;
 }
@@ -135,6 +138,10 @@ export interface GuideStep {
     name: string;
     text: string;
 }
+export interface GuideFaq {
+    question: string;
+    answer: string;
+}
 export interface Guide {
     id: string;
     slug: string;
@@ -144,6 +151,9 @@ export interface Guide {
     draft: boolean;
     reviewed_by?: string;
     reviewed_at?: string;
+    author_type?: 'Person' | 'Organization';
+    image?: string;
+    faqs: GuideFaq[];
     steps: GuideStep[];
     related_products: string[];
     body: string;
@@ -263,6 +273,10 @@ export interface HomeInfo {
     headline: string;
     lede: string;
 }
+export interface LayoutOptions {
+    homeCustom?: boolean;
+    productHideFacts?: boolean;
+}
 export interface NicheInput {
     id: string;
     name: string;
@@ -297,6 +311,7 @@ export interface NicheInput {
     };
     urls?: Partial<UrlPaths>;
     theme?: Partial<ThemeTokens>;
+    layout?: LayoutOptions;
     /** Fixed UTC date (YYYY-MM-DD) for reproducible fixture builds. Omit in production. */
     clock?: string;
 }
@@ -312,6 +327,7 @@ export interface ResolvedNiche extends NicheInput {
     monetization: Monetization;
     urls: UrlPaths;
     theme: ThemeTokens;
+    layout: LayoutOptions;
     clock?: string;
 }
 export interface Issue {
@@ -410,6 +426,7 @@ export interface PublicPage {
     title: string;
     description: string;
     canonical: string;
+    ogType?: 'website' | 'article';
     outcome: Exclude<Outcome, 'omit'>;
     noindex: boolean;
     tombstone: boolean;
@@ -451,6 +468,7 @@ export interface Manifest {
     generatedAt: string;
     site: SiteInfo;
     theme: ThemeTokens;
+    layout?: LayoutOptions;
     monetization: {
         disclosure: string;
         affiliateEnabled: boolean;

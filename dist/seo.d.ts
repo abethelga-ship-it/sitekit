@@ -20,6 +20,7 @@ export declare function productJsonLd(input: {
     canonical: string;
     brandName: string;
     offers: Offer[];
+    origin?: string;
 }): Record<string, unknown>;
 export declare function guideJsonLd(guide: Guide, canonical: string, publisher: string, origin: string): Record<string, unknown>;
 export declare function eventJsonLd(input: {

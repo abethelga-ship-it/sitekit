@@ -193,15 +193,25 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
   for (const brand of site.brands) {
     const result = emitted('brand', brand.id);
     if (!result) continue;
+    const brandProducts = site.products.filter(
+      (product) => product.brand === brand.id && emitted('product', product.id)?.outcome === 'publish',
+    );
+    const brandListings = site.listings.filter(
+      (listing) => listing.brand === brand.id && listingCards.has(listing.id),
+    );
     const items = [
-      ...site.products
-        .filter((product) => product.brand === brand.id && emitted('product', product.id)?.outcome === 'publish')
-        .map((product) => card(product.name, productPath(product.slug), product.description)),
-      ...site.listings
-        .filter((listing) => listing.brand === brand.id)
+      ...brandProducts.map((product) =>
+        card(product.name, productPath(product.slug), product.distinctive || product.description),
+      ),
+      ...brandListings
         .map((listing) => listingCards.get(listing.id))
         .filter((item): item is ListItemView => Boolean(item)),
     ];
+    const brandDates = [
+      ...brandProducts.map((product) => newestDate(product.attributes)),
+      ...brandListings.map((listing) => newestDate(listing.attributes)),
+    ].filter((value): value is string => Boolean(value));
+    const brandLastmod = brandDates.sort().at(-1) ?? site.now;
     const path = brandPath(brand.slug);
     const page = basePage({
       kind: 'brand',
@@ -213,7 +223,7 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
       description: brand.summary,
       origin,
       result,
-      lastmod: site.now,
+      lastmod: brandLastmod,
       crumbs: [
         { name: site.niche.site.name, path: '/' },
         { name: brand.name, path },
@@ -239,7 +249,7 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
       path,
       params: { slug: product.slug },
       title: product.name,
-      description: product.description,
+      description: product.distinctive || product.description,
       origin,
       result,
       lastmod: newestDate(product.attributes) ?? site.now,
@@ -264,12 +274,15 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
           canonical: page.canonical,
           brandName: brand?.name ?? product.brand,
           offers,
+          origin,
         }),
       );
       if (faq) page.jsonLd.push(faq);
     }
     pages.push(page);
-    if (result.outcome === 'publish') homeItems.products.push(card(product.name, path, product.description, brand?.name));
+    if (result.outcome === 'publish') {
+      homeItems.products.push(card(product.name, path, product.distinctive || product.description, brand?.name));
+    }
   }
 
   for (const guide of site.guides) {
@@ -295,6 +308,7 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
     page.bodyHtml = renderMarkdown(guide.body);
     page.bodyText = guide.body;
     page.steps = guide.steps;
+    page.faqs = guide.faqs.map((faq) => ({ question: faq.question, answer: faq.answer }));
     page.reviewedBy = guide.reviewed_by;
     page.reviewedAt = guide.reviewed_at;
     const relatedOffers = site.offers.filter(
@@ -307,7 +321,11 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
         page.related.push({ label: product.name, path: productPath(product.slug) });
       }
     }
-    if (!page.tombstone) page.jsonLd.push(guideJsonLd(guide, page.canonical, site.niche.site.name, origin));
+    if (!page.tombstone) {
+      page.jsonLd.push(guideJsonLd(guide, page.canonical, site.niche.site.name, origin));
+      const faq = faqLd(page.faqs);
+      if (faq) page.jsonLd.push(faq);
+    }
     pages.push(page);
     if (result.outcome === 'publish') homeItems.guides.push(card(guide.title, path, guide.description));
   }
@@ -383,6 +401,13 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
         .filter((item): item is ListItemView => Boolean(item))
     : [];
 
+  const homeLastmod =
+    pages
+      .filter((page) => page.outcome === 'publish')
+      .map((page) => page.lastmod)
+      .sort()
+      .at(-1) ?? site.now;
+
   const home = basePage({
     kind: 'home',
     id: 'home',
@@ -393,7 +418,7 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
     description: site.niche.home.lede,
     origin,
     result: { entity: 'faq', id: 'home', slug: '', tier: 'n/a', outcome: 'publish', reasons: [] },
-    lastmod: site.now,
+    lastmod: homeLastmod,
     crumbs: [{ name: site.niche.site.name, path: '/' }],
   });
   home.introHtml = plainParagraphs(site.niche.home.lede);
@@ -408,9 +433,11 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
   ].filter((group): group is NonNullable<typeof group> => Boolean(group));
   home.jsonLd.push({
     '@type': 'WebSite',
+    '@id': `${origin}/#website`,
     name: site.niche.site.name,
     url: origin,
     description: site.niche.site.description,
+    publisher: { '@id': `${origin}/#organization` },
   });
   pages.unshift(home);
 
@@ -426,6 +453,7 @@ export function buildManifest(site: LoadedSite, evaluation: Evaluation): Manifes
     generatedAt: site.now,
     site: site.niche.site,
     theme: site.niche.theme,
+    layout: site.niche.layout,
     monetization: {
       disclosure: site.niche.monetization.affiliate.disclosure,
       affiliateEnabled: site.niche.monetization.affiliate.enabled,

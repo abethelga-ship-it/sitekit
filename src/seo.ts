@@ -168,14 +168,21 @@ export function productJsonLd(input: {
   canonical: string;
   brandName: string;
   offers: Offer[];
+  origin?: string;
 }): Record<string, unknown> {
+  const origin = input.origin ?? new URL(input.canonical).origin;
+  const resolveUrl = (value: string) => (/^https?:\/\//i.test(value) ? value : absoluteUrl(origin, value));
+  const summary = input.product.distinctive?.trim() || input.product.description.replace(/\s+/g, ' ').trim().slice(0, 260);
   const node: Record<string, unknown> = {
     '@type': 'Product',
     '@id': `${input.canonical}#product`,
     name: input.product.name,
-    description: input.product.description,
+    description: summary,
     url: input.canonical,
     brand: { '@type': 'Brand', name: input.brandName },
+    ...(input.product.image ? { image: resolveUrl(input.product.image) } : {}),
+    ...(input.product.mpn ? { mpn: input.product.mpn } : {}),
+    ...(input.product.sku ? { sku: input.product.sku } : {}),
   };
   if (input.offers.length > 0) {
     node.offers = input.offers.map((offer) => {
@@ -196,6 +203,11 @@ export function productJsonLd(input: {
 }
 
 export function guideJsonLd(guide: Guide, canonical: string, publisher: string, origin: string): Record<string, unknown> {
+  const imageUrl = guide.image
+    ? /^https?:\/\//i.test(guide.image)
+      ? guide.image
+      : absoluteUrl(origin, guide.image)
+    : undefined;
   if (guide.kind === 'howto') {
     return {
       '@type': 'HowTo',
@@ -203,6 +215,7 @@ export function guideJsonLd(guide: Guide, canonical: string, publisher: string, 
       name: guide.title,
       description: guide.description,
       url: canonical,
+      ...(imageUrl ? { image: imageUrl } : {}),
       step: guide.steps.map((step, index) => ({
         '@type': 'HowToStep',
         position: index + 1,
@@ -212,6 +225,11 @@ export function guideJsonLd(guide: Guide, canonical: string, publisher: string, 
       ...(guide.reviewed_at ? { dateModified: guide.reviewed_at } : {}),
     };
   }
+  const authorNode = guide.reviewed_by
+    ? guide.author_type === 'Organization' || guide.reviewed_by === publisher
+      ? { '@type': 'Organization', name: guide.reviewed_by, url: origin }
+      : { '@type': 'Person', name: guide.reviewed_by }
+    : { '@type': 'Organization', name: publisher, url: origin };
   return {
     '@type': 'Article',
     '@id': `${canonical}#article`,
@@ -219,8 +237,9 @@ export function guideJsonLd(guide: Guide, canonical: string, publisher: string, 
     description: guide.description,
     url: canonical,
     mainEntityOfPage: canonical,
+    ...(imageUrl ? { image: imageUrl } : {}),
     ...(guide.reviewed_at ? { datePublished: guide.reviewed_at, dateModified: guide.reviewed_at } : {}),
-    ...(guide.reviewed_by ? { author: { '@type': 'Person', name: guide.reviewed_by } } : {}),
+    author: authorNode,
     publisher: { '@type': 'Organization', name: publisher, url: origin },
   };
 }
@@ -292,7 +311,14 @@ export function llmsTxt(manifest: Manifest): string {
     list.push(page);
     sections.set(heading, list);
   }
-  const lines = [`# ${manifest.site.name}`, '', `> ${manifest.site.description}`, ''];
+  const lines = [
+    `# ${manifest.site.name}`,
+    '',
+    `> ${manifest.site.description}`,
+    '',
+    `Full indexable text: ${absoluteUrl(origin, '/llms-full.txt')}`,
+    '',
+  ];
   if (manifest.site.fixture) {
     lines.push('This build is fixture data. It is not a real directory.', '');
   }

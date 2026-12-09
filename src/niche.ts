@@ -253,6 +253,7 @@ export function defineNiche(input: NicheInput): ResolvedNiche {
     monetization,
     urls,
     theme,
+    layout: input.layout ?? {},
   };
 }
 

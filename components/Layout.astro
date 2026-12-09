@@ -1,5 +1,5 @@
 ---
-import type { PublicPage } from '../src/types.ts';
+import type { PublicPage } from '../dist/types.js';
 import manifest from '@sitekit/manifest';
 import JsonLd from './JsonLd.astro';
 import Header from '@sitekit/slot/Header';
@@ -24,8 +24,9 @@ const style = [
   `--sk-serif:${theme.fontSerif}`,
   `--sk-sans:${theme.fontSans}`,
 ].join(';');
-const title = page.kind === 'home' ? page.title : `${page.title} · ${manifest.site.name}`;
+const title = page.title.includes(manifest.site.name) ? page.title : `${page.title} · ${manifest.site.name}`;
 const robots = page.tombstone ? 'noindex, nofollow' : page.noindex ? 'noindex, follow' : 'index, follow';
+const ogType = page.ogType ?? (page.kind === 'guide' ? 'article' : 'website');
 const showAd =
   manifest.monetization.showAd &&
   !page.tombstone &&
@@ -41,11 +42,13 @@ const showAd =
     <meta name="description" content={page.description} />
     <link rel="canonical" href={page.canonical} />
     <meta name="robots" content={robots} />
+    <meta property="og:site_name" content={manifest.site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={page.description} />
     <meta property="og:url" content={page.canonical} />
-    <meta property="og:type" content={page.kind === 'guide' ? 'article' : 'website'} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content={manifest.site.locale.replace('-', '_')} />
+    {!page.noindex && !page.tombstone && <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />}
     <JsonLd graph={page.jsonLd} />
     {
       manifest.monetization.adsenseClient && (
