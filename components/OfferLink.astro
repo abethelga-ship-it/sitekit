@@ -5,12 +5,14 @@ interface Props {
   merchant?: string;
   price?: string;
   currency?: string;
+  sponsored?: boolean;
 }
 
-const { href, label, merchant, price, currency } = Astro.props;
+const { href, label, merchant, price, currency, sponsored = true } = Astro.props;
+const rel = sponsored ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer';
 ---
 
-<a class="offer" href={href} rel="sponsored nofollow noopener noreferrer" target="_blank">
+<a class="offer" href={href} rel={rel} target="_blank">
   <span>{label}</span>
   {price && <span class="price">{price}{currency ? ` ${currency}` : ''}</span>}
   {merchant && <span class="merchant">{merchant}</span>}

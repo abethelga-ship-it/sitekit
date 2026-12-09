@@ -20,8 +20,8 @@ export function metaDescription(value, max = 160) {
     if (flat.length <= max)
         return flat;
     const cut = flat.slice(0, max - 1);
-    const word = cut.replace(/\s+\S*$/, '');
-    return `${word || cut}…`;
+    const word = (cut.replace(/\s+\S*$/, '') || cut).replace(/[\s.,;:!?-]+$/, '');
+    return `${word}…`;
 }
 export function isPresent(value) {
     if (value === null || value === undefined)
@@ -78,7 +78,7 @@ function inline(source) {
             return label;
         const safeHref = escapeHtml(decoded);
         const external = decoded.startsWith('http');
-        const rel = external ? ' rel="nofollow noopener noreferrer"' : '';
+        const rel = external ? ' rel="noopener noreferrer"' : '';
         const target = external ? ' target="_blank"' : '';
         return `<a href="${safeHref}"${rel}${target}>${label}</a>`;
     });
@@ -86,8 +86,23 @@ function inline(source) {
     html = html.replace(/(^|[^\*])\*([^*]+)\*/g, '$1<em>$2</em>');
     return html;
 }
+function splitTableRow(line) {
+    return line
+        .trim()
+        .replace(/^\|/, '')
+        .replace(/\|$/, '')
+        .split('|')
+        .map((cell) => cell.trim());
+}
+function isTableSeparator(line) {
+    const trimmed = line.trim();
+    if (!trimmed.includes('|'))
+        return false;
+    const cells = splitTableRow(trimmed);
+    return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
 /**
- * A small Markdown subset: headings, paragraphs, lists, fenced code, links, emphasis.
+ * A small Markdown subset: headings, paragraphs, lists, GFM pipe tables, fenced code, links, emphasis.
  * Raw HTML is escaped. Non-http(s) links are left as text.
  */
 export function renderMarkdown(source) {
@@ -110,6 +125,32 @@ export function renderMarkdown(source) {
             if (index < lines.length)
                 index += 1;
             blocks.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+            continue;
+        }
+        if (line.trim().startsWith('|') && index + 1 < lines.length && isTableSeparator(lines[index + 1] ?? '')) {
+            const headers = splitTableRow(line);
+            index += 2;
+            const bodyRows = [];
+            while (index < lines.length && (lines[index] ?? '').trim().startsWith('|')) {
+                bodyRows.push(splitTableRow(lines[index] ?? ''));
+                index += 1;
+            }
+            const thead = `<thead><tr>${headers.map((cell) => `<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead>`;
+            const tbody = bodyRows
+                .map((cells) => {
+                const rendered = headers
+                    .map((label, col) => {
+                    const raw = cells[col] ?? '';
+                    const dataLabel = escapeHtml(label);
+                    if (col === 0)
+                        return `<th scope="row" data-label="${dataLabel}">${inline(raw)}</th>`;
+                    return `<td data-label="${dataLabel}">${inline(raw)}</td>`;
+                })
+                    .join('');
+                return `<tr>${rendered}</tr>`;
+            })
+                .join('');
+            blocks.push(`<table class="sk-table hg-table">${thead}<tbody>${tbody}</tbody></table>`);
             continue;
         }
         const heading = /^(#{1,3})\s+(.+)$/.exec(line);
@@ -143,6 +184,7 @@ export function renderMarkdown(source) {
             if (next.trim() === '' ||
                 next.startsWith('```') ||
                 next.startsWith('#') ||
+                (next.trim().startsWith('|') && index + 1 < lines.length && isTableSeparator(lines[index + 1] ?? '')) ||
                 /^[-*]\s+/.test(next) ||
                 /^\d+\.\s+/.test(next)) {
                 break;

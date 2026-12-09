@@ -106,6 +106,9 @@ const productSchema = z.strictObject({
   description: z.string(),
   draft: z.boolean().optional(),
   distinctive: z.string().optional(),
+  image: z.string().min(1).optional(),
+  mpn: z.string().min(1).optional(),
+  sku: z.string().min(1).optional(),
   faqs: z.array(faqSchema).optional(),
   fixture: z.boolean().optional(),
   attributes: z.record(z.string(), attributedSchema).optional(),
@@ -164,6 +167,16 @@ const guideSchema = z.strictObject({
   draft: z.boolean().optional(),
   reviewed_by: z.string().min(1).optional(),
   reviewed_at: dateString.optional(),
+  author_type: z.enum(['Person', 'Organization']).optional(),
+  image: z.string().min(1).optional(),
+  faqs: z
+    .array(
+      z.strictObject({
+        question: z.string().min(1),
+        answer: z.string().min(1),
+      }),
+    )
+    .optional(),
   steps: z
     .array(
       z.strictObject({
@@ -416,6 +429,9 @@ export function parseProduct(raw: unknown, file: string, niche: ResolvedNiche, n
     attributes,
   };
   if (parsed.value.distinctive) product.distinctive = parsed.value.distinctive;
+  if (parsed.value.image) product.image = parsed.value.image;
+  if (parsed.value.mpn) product.mpn = parsed.value.mpn;
+  if (parsed.value.sku) product.sku = parsed.value.sku;
   return { value: product, issues };
 }
 
@@ -505,6 +521,7 @@ export function parseGuide(raw: unknown, body: string, file: string, now: string
     description: parsed.value.description,
     kind: parsed.value.kind,
     draft: parsed.value.draft ?? false,
+    faqs: parsed.value.faqs ?? [],
     steps: parsed.value.steps ?? [],
     related_products: parsed.value.related_products ?? [],
     body,
@@ -512,6 +529,8 @@ export function parseGuide(raw: unknown, body: string, file: string, now: string
   };
   if (parsed.value.reviewed_by) guide.reviewed_by = parsed.value.reviewed_by;
   if (parsed.value.reviewed_at) guide.reviewed_at = parsed.value.reviewed_at;
+  if (parsed.value.author_type) guide.author_type = parsed.value.author_type;
+  if (parsed.value.image) guide.image = parsed.value.image;
   return { value: guide, issues };
 }
 

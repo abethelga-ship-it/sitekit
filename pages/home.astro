@@ -8,28 +8,31 @@ import HomeBelow from '@sitekit/slot/HomeBelow';
 
 const page = manifest.pages.find((item) => item.kind === 'home');
 if (!page) throw new Error('sitekit home page is missing from the manifest');
+const customHome = manifest.layout?.homeCustom === true;
 ---
 
 <Layout page={page}>
-  <Breadcrumbs crumbs={page.breadcrumbs} />
+  {!customHome && <Breadcrumbs crumbs={page.breadcrumbs} />}
   <HomeHero />
-  <h1>{page.title}</h1>
-  {page.introHtml && <div class="lede" set:html={page.introHtml} />}
   {
-    page.featured.length > 0 && (
-      <section>
-        <h2>Featured</h2>
-        <CardList items={page.featured} />
-      </section>
+    !customHome && (
+      <>
+        <h1>{page.title}</h1>
+        {page.introHtml && <div class="lede" set:html={page.introHtml} />}
+        {page.featured.length > 0 && (
+          <section>
+            <h2>Featured</h2>
+            <CardList items={page.featured} />
+          </section>
+        )}
+        {page.groups.map((group) => (
+          <section>
+            <h2>{group.label}</h2>
+            <CardList items={group.items} />
+          </section>
+        ))}
+      </>
     )
-  }
-  {
-    page.groups.map((group) => (
-      <section>
-        <h2>{group.label}</h2>
-        <CardList items={group.items} />
-      </section>
-    ))
   }
   <HomeBelow />
 </Layout>

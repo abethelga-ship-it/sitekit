@@ -22,7 +22,7 @@ const { page } = Astro.props;
     <p class="kicker">Product</p>
     <h1>{page.title}</h1>
     {page.introHtml && <div set:html={page.introHtml} />}
-    <FactList facts={page.facts} />
+    {!manifest.layout?.productHideFacts && <FactList facts={page.facts} />}
     {page.showDisclosure && <Disclosure text={manifest.monetization.disclosure} />}
     {
       page.offers.length > 0 && (
@@ -35,6 +35,7 @@ const { page } = Astro.props;
                 merchant={offer.merchant}
                 price={offer.price}
                 currency={offer.priceCurrency}
+                sponsored={manifest.monetization.affiliateEnabled}
               />
             </li>
           ))}

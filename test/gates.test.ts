@@ -361,6 +361,7 @@ describe('hubs, guides, and artifacts', () => {
           draft: true,
           reviewed_by: 'Editor',
           reviewed_at: '2026-11-01',
+          faqs: [],
           steps: [],
           related_products: [],
           body,
@@ -375,6 +376,7 @@ describe('hubs, guides, and artifacts', () => {
           draft: false,
           reviewed_by: 'Editor',
           reviewed_at: '2024-01-01',
+          faqs: [],
           steps: [],
           related_products: [],
           body,
@@ -384,6 +386,92 @@ describe('hubs, guides, and artifacts', () => {
     });
     assert.equal(find(site, 'guide', 'draft').outcome, 'omit');
     assert.equal(find(site, 'guide', 'old').outcome, 'noindex');
+  });
+
+  it('emits product image/mpn, Organization guide author, guide FAQs in @graph, and stable brand/home lastmod', () => {
+    const customNiche = defineNiche({
+      id: 'unit',
+      name: 'Unit',
+      clock: NOW,
+      site: {
+        name: 'Unit',
+        url: 'https://unit.example',
+        description: 'Unit niche.',
+        locale: 'en-US',
+        owner: 'Tester',
+      },
+      home: {
+        headline: 'Unit home',
+        lede: 'A long enough lede for the unit niche home page so defineNiche accepts the fixture and keeps going onward.',
+      },
+      listingProfiles: ['venue'],
+      attributes: {
+        product: {
+          a0: attr.string({ label: 'A0' }),
+          a1: attr.string({ label: 'A1' }),
+          a2: attr.string({ label: 'A2' }),
+        },
+      },
+      layout: { homeCustom: true, productHideFacts: true },
+    });
+    const site = loaded({
+      niche: customNiche,
+      brands: [{ id: 'b1', slug: 'acme', name: 'Acme', summary: 'Acme brand summary for testing.' }],
+      products: [
+        {
+          id: 'p1',
+          slug: 'acme-one',
+          name: 'Acme One',
+          brand: 'b1',
+          description: 'A long product description that exceeds eighty characters easily for the sitekit product gate.',
+          distinctive: 'Short distinctive summary for Acme One.',
+          image: '/gear/acme-one.webp',
+          mpn: 'ACM-001',
+          draft: false,
+          faqs: [],
+          attributes: {
+            a0: fact('v0', ['s1'], '2026-11-15'),
+            a1: fact('v1', ['s1'], '2026-11-15'),
+            a2: fact('v2', ['s1'], '2026-11-15'),
+          },
+        },
+      ],
+      guides: [
+        {
+          id: 'g1',
+          slug: 'test-guide',
+          title: 'Test guide',
+          description: 'A test guide description.',
+          kind: 'article',
+          draft: false,
+          reviewed_by: 'Unit',
+          reviewed_at: '2026-11-20',
+          author_type: 'Organization',
+          image: '/og/guides/test-guide.png',
+          faqs: [{ question: 'Does it work?', answer: 'Yes, it works.' }],
+          steps: [],
+          related_products: [],
+          body: 'x'.repeat(420),
+          file: 'test-guide.md',
+        },
+      ],
+    });
+    const manifest = buildManifest(site, evaluateSite(site));
+    assert.equal(manifest.layout?.homeCustom, true);
+    assert.equal(manifest.layout?.productHideFacts, true);
+    const home = manifest.pages.find((p) => p.kind === 'home');
+    const brand = manifest.pages.find((p) => p.kind === 'brand');
+    const product = manifest.pages.find((p) => p.kind === 'product');
+    const guide = manifest.pages.find((p) => p.kind === 'guide');
+    assert.equal(brand?.lastmod, '2026-11-15');
+    assert.equal(home?.lastmod, '2026-11-20');
+    const productLd = JSON.stringify(product?.jsonLd);
+    assert.match(productLd, /"image":"https:\/\/unit\.example\/gear\/acme-one\.webp"/);
+    assert.match(productLd, /"mpn":"ACM-001"/);
+    const guideLd = JSON.stringify(guide?.jsonLd);
+    assert.match(guideLd, /"author":\{"@type":"Organization","name":"Unit"/);
+    assert.match(guideLd, /"image":"https:\/\/unit\.example\/og\/guides\/test-guide\.png"/);
+    assert.match(guideLd, /"FAQPage"/);
   });
 
   it('keeps tombstones and noindex pages out of the sitemap and emits a 410 worker', () => {

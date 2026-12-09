@@ -245,6 +245,7 @@ export function defineNiche(input) {
         monetization,
         urls,
         theme,
+        layout: input.layout ?? {},
     };
 }
 export function isResolvedNiche(value) {
