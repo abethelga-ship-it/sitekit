@@ -10,12 +10,12 @@ const { facts } = Astro.props;
 
 {
   facts.length > 0 && (
-    <dl class="facts">
+    <dl class="facts scorecard">
       {facts.map((fact) => (
-        <>
+        <div class="fact-cell">
           <dt>{fact.label}</dt>
           <dd>{fact.value}</dd>
-        </>
+        </div>
       ))}
     </dl>
   )

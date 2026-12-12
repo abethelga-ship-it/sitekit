@@ -3,6 +3,7 @@ import manifest from '@sitekit/manifest';
 import Layout from '../components/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Disclosure from '../components/Disclosure.astro';
+import FaqList from '../components/FaqList.astro';
 import GuideAside from '@sitekit/slot/GuideAside';
 
 export function getStaticPaths() {
@@ -15,38 +16,63 @@ const { page } = Astro.props;
 ---
 
 <Layout page={page}>
-  <article>
+  <article class="guide-article">
     <Breadcrumbs crumbs={page.breadcrumbs} />
-    <p class="kicker">{page.steps.length > 0 ? 'How to' : 'Guide'}</p>
-    <h1>{page.title}</h1>
+
+    <header class="guide-header">
+      <p class="kicker">{page.steps.length > 0 ? 'How to' : 'Guide'}</p>
+      <h1>{page.title}</h1>
+      {page.description && <p class="lede">{page.description}</p>}
+      {
+        page.reviewedBy && (
+          <p class="meta">
+            Reviewed by {page.reviewedBy}
+            {page.reviewedAt ? ` · ${page.reviewedAt}` : ''}
+          </p>
+        )
+      }
+    </header>
+
     {
-      page.reviewedBy && (
-        <p class="meta">
-          Reviewed by {page.reviewedBy}
-          {page.reviewedAt ? ` on ${page.reviewedAt}` : ''}
-        </p>
+      page.image && (
+        <figure class="guide-media">
+          <img src={page.image} alt={page.title} loading="eager" decoding="async" />
+        </figure>
       )
     }
+
     {page.showDisclosure && <Disclosure text={manifest.monetization.disclosure} />}
-    {page.steps.length > 0 && (
-      <ol class="steps">
-        {page.steps.map((step) => (
-          <li>
-            <strong>{step.name}.</strong> {step.text}
-          </li>
-        ))}
-      </ol>
-    )}
+
+    {
+      page.steps.length > 0 && (
+        <section class="steps-card scorecard">
+          <p class="kicker">Quick Steps</p>
+          <ol class="steps">
+            {page.steps.map((step) => (
+              <li>
+                <strong>{step.name}.</strong> {step.text}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
     {page.bodyHtml && <div class="body" set:html={page.bodyHtml} />}
+
+    <FaqList faqs={page.faqs} />
+
     {
       page.related.length > 0 && (
-        <ul class="related">
-          {page.related.map((link) => (
-            <li>
-              <a href={link.path}>{link.label}</a>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Related" class="related-block">
+          <ul class="related">
+            {page.related.map((link) => (
+              <li>
+                <a href={link.path}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )
     }
     <GuideAside />

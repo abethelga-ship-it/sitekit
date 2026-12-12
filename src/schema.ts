@@ -120,6 +120,8 @@ const offerSchema = z.strictObject({
   url: z.string().url(),
   merchant: z.string().min(1).optional(),
   price: z.string().min(1).optional(),
+  regularPrice: z.string().min(1).optional(),
+  saleEndsAt: dateString.optional(),
   priceCurrency: z.string().regex(/^[A-Z]{3}$/).optional(),
   availability: z.enum(['InStock', 'OutOfStock', 'PreOrder']).optional(),
   relates_to: z.strictObject({
@@ -438,6 +440,11 @@ export function parseProduct(raw: unknown, file: string, niche: ResolvedNiche, n
 export function parseOffer(raw: unknown, file: string): ParseResult<Offer> {
   const parsed = parseOne(offerSchema, raw, file);
   if (!parsed.value) return { issues: parsed.issues };
+  const issues = [...parsed.issues];
+  if (parsed.value.saleEndsAt && !parseISODate(parsed.value.saleEndsAt)) {
+    issues.push({ level: 'error', code: 'date', path: file, message: 'saleEndsAt is not a real calendar date' });
+  }
+  if (issues.some((issue) => issue.level === 'error')) return { issues };
   const offer: Offer = {
     id: parsed.value.id,
     label: parsed.value.label,
@@ -446,9 +453,11 @@ export function parseOffer(raw: unknown, file: string): ParseResult<Offer> {
   };
   if (parsed.value.merchant) offer.merchant = parsed.value.merchant;
   if (parsed.value.price) offer.price = parsed.value.price;
+  if (parsed.value.regularPrice) offer.regularPrice = parsed.value.regularPrice;
+  if (parsed.value.saleEndsAt) offer.saleEndsAt = parsed.value.saleEndsAt;
   if (parsed.value.priceCurrency) offer.priceCurrency = parsed.value.priceCurrency;
   if (parsed.value.availability) offer.availability = parsed.value.availability;
-  return { value: offer, issues: parsed.issues };
+  return { value: offer, issues };
 }
 
 export function parseEvent(raw: unknown, file: string, now: string): ParseResult<EventRecord> {

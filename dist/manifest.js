@@ -233,12 +233,17 @@ export function buildManifest(site, evaluation) {
                 { name: product.name, path },
             ],
         });
+        const resolvedOffers = offers.map((offer) => resolveOffer(offer, site.now));
+        if (product.distinctive)
+            page.distinctive = product.distinctive;
+        if (product.image)
+            page.image = product.image;
         page.introHtml = plainParagraphs(product.description);
         page.facts = factViews(site.niche.attributes.product, product.attributes);
         page.sources = sourceViews(site, product.attributes);
         page.faqs = product.faqs.map((faq) => ({ question: faq.question, answer: faq.answer }));
-        page.offers = offers.map(offerView);
-        page.showDisclosure = site.niche.monetization.affiliate.enabled && offers.length > 0;
+        page.offers = resolvedOffers.map(offerView);
+        page.showDisclosure = site.niche.monetization.affiliate.enabled && resolvedOffers.length > 0;
         if (brand && emitted('brand', brand.id))
             page.related.push({ label: brand.name, path: brandPath(brand.slug) });
         const faq = faqLd(page.faqs);
@@ -247,7 +252,7 @@ export function buildManifest(site, evaluation) {
                 product,
                 canonical: page.canonical,
                 brandName: brand?.name ?? product.brand,
-                offers,
+                offers: resolvedOffers,
                 origin,
             }));
             if (faq)
@@ -279,6 +284,8 @@ export function buildManifest(site, evaluation) {
                 { name: guide.title, path },
             ],
         });
+        if (guide.image)
+            page.image = guide.image;
         page.bodyHtml = renderMarkdown(guide.body);
         page.bodyText = guide.body;
         page.steps = guide.steps;
@@ -496,12 +503,21 @@ function sourceViews(site, attributes) {
         ];
     });
 }
+function resolveOffer(offer, now) {
+    if (offer.saleEndsAt && offer.regularPrice && offer.saleEndsAt < now) {
+        const { regularPrice, saleEndsAt: _expired, ...rest } = offer;
+        return { ...rest, price: regularPrice };
+    }
+    return offer;
+}
 function offerView(offer) {
     return {
         label: offer.label,
         url: offer.url,
         ...(offer.merchant ? { merchant: offer.merchant } : {}),
         ...(offer.price ? { price: offer.price } : {}),
+        ...(offer.regularPrice ? { regularPrice: offer.regularPrice } : {}),
+        ...(offer.saleEndsAt ? { saleEndsAt: offer.saleEndsAt } : {}),
         ...(offer.priceCurrency ? { priceCurrency: offer.priceCurrency } : {}),
     };
 }
@@ -563,7 +579,7 @@ function buildListingPage(site, listing, result, ctx) {
         page.facts = factViews(site.niche.attributes.listing, listing.attributes);
         page.sources = sourceViews(site, listing.attributes);
         page.faqs = listing.faqs.map((faq) => ({ question: faq.question, answer: faq.answer }));
-        const offers = offersFor(site, 'listing', listing.id);
+        const offers = offersFor(site, 'listing', listing.id).map((offer) => resolveOffer(offer, site.now));
         page.offers = offers.map(offerView);
         page.showDisclosure = site.niche.monetization.affiliate.enabled && offers.length > 0;
         for (const categoryId of listing.categories) {

@@ -4,16 +4,43 @@ interface Props {
   label: string;
   merchant?: string;
   price?: string;
+  regularPrice?: string;
   currency?: string;
   sponsored?: boolean;
 }
 
-const { href, label, merchant, price, currency, sponsored = true } = Astro.props;
+const { href, label, merchant, price, regularPrice, currency, sponsored = true } = Astro.props;
 const rel = sponsored ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer';
+
+function formatPrice(raw?: string, curr?: string): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  const num = Number(trimmed.replace(/,/g, ''));
+  if (!Number.isFinite(num)) return curr ? `${trimmed} ${curr}` : trimmed;
+  const decimals = trimmed.includes('.') && !trimmed.endsWith('.00') ? 2 : 0;
+  const formatted = num.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  if (!curr || curr === 'USD') return `$${formatted}`;
+  return `${formatted} ${curr}`;
+}
+
+const formattedPrice = formatPrice(price, currency);
+const formattedRegular = formatPrice(regularPrice, currency);
+const showMerchant = Boolean(merchant) && !label.toLowerCase().includes(merchant!.toLowerCase());
 ---
 
 <a class="offer" href={href} rel={rel} target="_blank">
-  <span>{label}</span>
-  {price && <span class="price">{price}{currency ? ` ${currency}` : ''}</span>}
-  {merchant && <span class="merchant">{merchant}</span>}
+  <span class="offer-label">{label}</span>
+  {
+    formattedPrice && (
+      <span class="offer-pricing">
+        <span class="price">{formattedPrice}</span>
+        {formattedRegular && formattedRegular !== formattedPrice && <s class="regular-price">{formattedRegular}</s>}
+      </span>
+    )
+  }
+  {showMerchant && <span class="merchant">{merchant}</span>}
+  <span class="offer-arrow" aria-hidden="true">→</span>
 </a>

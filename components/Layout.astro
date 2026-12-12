@@ -15,11 +15,13 @@ const { page } = Astro.props;
 const theme = manifest.theme;
 const style = [
   `--sk-bg:${theme.colorBg}`,
+  `--sk-surface:${theme.colorSurface}`,
   `--sk-ink:${theme.colorInk}`,
   `--sk-muted:${theme.colorMuted}`,
   `--sk-line:${theme.colorLine}`,
   `--sk-accent:${theme.colorAccent}`,
   `--sk-accent-ink:${theme.colorAccentInk}`,
+  `--sk-brass:${theme.colorBrass}`,
   `--sk-warn:${theme.colorWarn}`,
   `--sk-serif:${theme.fontSerif}`,
   `--sk-sans:${theme.fontSans}`,
