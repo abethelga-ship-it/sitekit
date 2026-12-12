@@ -455,17 +455,20 @@ blockquote footer {
   color: var(--sk-muted);
 }
 
-.faq {
+section.faq,
+main .faq {
   margin: 2.75rem 0;
 }
 
-.faq details,
+section.faq details,
+main .faq details,
 .sources {
   border-top: 1px solid var(--sk-line);
   padding: 0.95rem 0;
 }
 
-.faq summary,
+section.faq summary,
+main .faq summary,
 .sources summary {
   font-weight: 600;
   color: var(--sk-accent);
