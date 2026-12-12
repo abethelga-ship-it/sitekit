@@ -1,6 +1,6 @@
 {
   "name": "sitekit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Shared Astro engine for deep niche directory and info sites. Sites configure a niche; sitekit builds the static pages.",
   "type": "module",
   "license": "MIT",
