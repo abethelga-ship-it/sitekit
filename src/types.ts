@@ -154,6 +154,8 @@ export interface Offer {
   url: string;
   merchant?: string;
   price?: string;
+  regularPrice?: string;
+  saleEndsAt?: string;
   priceCurrency?: string;
   availability?: 'InStock' | 'OutOfStock' | 'PreOrder';
   relates_to: { type: 'product' | 'listing'; id: string };
@@ -312,11 +314,13 @@ export interface Monetization {
 
 export interface ThemeTokens {
   colorBg: string;
+  colorSurface: string;
   colorInk: string;
   colorMuted: string;
   colorLine: string;
   colorAccent: string;
   colorAccentInk: string;
+  colorBrass: string;
   colorWarn: string;
   fontSerif: string;
   fontSans: string;
@@ -479,6 +483,8 @@ export interface OfferView {
   url: string;
   merchant?: string;
   price?: string;
+  regularPrice?: string;
+  saleEndsAt?: string;
   priceCurrency?: string;
 }
 
@@ -514,6 +520,7 @@ export interface PublicPage {
   status?: ListingStatus;
   tier?: Tier;
   distinctive?: string;
+  image?: string;
   fieldNote?: { text: string; reviewedBy: string; reviewedAt: string };
   facts: FactView[];
   sources: SourceView[];

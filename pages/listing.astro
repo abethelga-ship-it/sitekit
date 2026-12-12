@@ -61,7 +61,9 @@ const profile = page.profile === 'dealer' ? 'Dealer' : 'Venue';
                       label={offer.label}
                       merchant={offer.merchant}
                       price={offer.price}
+                      regularPrice={offer.regularPrice}
                       currency={offer.priceCurrency}
+                      sponsored={manifest.monetization.affiliateEnabled}
                     />
                   </li>
                 ))}

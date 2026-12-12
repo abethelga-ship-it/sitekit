@@ -3,6 +3,7 @@ import manifest from '@sitekit/manifest';
 import Layout from '../components/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import FactList from '../components/FactList.astro';
+import FaqList from '../components/FaqList.astro';
 import Disclosure from '../components/Disclosure.astro';
 import OfferLink from '../components/OfferLink.astro';
 import ProductAside from '@sitekit/slot/ProductAside';
@@ -17,40 +18,77 @@ const { page } = Astro.props;
 ---
 
 <Layout page={page}>
-  <article>
+  <article class="product-article">
     <Breadcrumbs crumbs={page.breadcrumbs} />
-    <p class="kicker">Product</p>
-    <h1>{page.title}</h1>
-    {page.introHtml && <div set:html={page.introHtml} />}
+
+    <header class:list={['product-hero', page.image && 'has-image']}>
+      {
+        page.image && (
+          <figure class="product-media">
+            <img src={page.image} alt={page.title} loading="eager" decoding="async" />
+          </figure>
+        )
+      }
+      <div class="product-summary">
+        <p class="kicker">Product</p>
+        <h1>{page.title}</h1>
+        {page.distinctive && <p class="distinctive">{page.distinctive}</p>}
+        {
+          page.offers.length > 0 && (
+            <ul class="offers">
+              {page.offers.map((offer) => (
+                <li>
+                  <OfferLink
+                    href={offer.url}
+                    label={offer.label}
+                    merchant={offer.merchant}
+                    price={offer.price}
+                    regularPrice={offer.regularPrice}
+                    currency={offer.priceCurrency}
+                    sponsored={manifest.monetization.affiliateEnabled}
+                  />
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        {page.showDisclosure && <Disclosure text={manifest.monetization.disclosure} />}
+      </div>
+    </header>
+
+    {page.introHtml && <div class="body product-body" set:html={page.introHtml} />}
     {!manifest.layout?.productHideFacts && <FactList facts={page.facts} />}
-    {page.showDisclosure && <Disclosure text={manifest.monetization.disclosure} />}
-    {
-      page.offers.length > 0 && (
-        <ul class="offers">
-          {page.offers.map((offer) => (
-            <li>
-              <OfferLink
-                href={offer.url}
-                label={offer.label}
-                merchant={offer.merchant}
-                price={offer.price}
-                currency={offer.priceCurrency}
-                sponsored={manifest.monetization.affiliateEnabled}
-              />
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    <FaqList faqs={page.faqs} />
+
     {
       page.related.length > 0 && (
-        <ul class="related">
-          {page.related.map((link) => (
-            <li>
-              <a href={link.path}>{link.label}</a>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Related" class="related-block">
+          <ul class="related">
+            {page.related.map((link) => (
+              <li>
+                <a href={link.path}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    {
+      page.sources.length > 0 && (
+        <details class="sources">
+          <summary>Sources &amp; check dates</summary>
+          <ul>
+            {page.sources.map((source) => (
+              <li>
+                <a href={source.url} rel="nofollow noopener noreferrer">
+                  {source.title ?? source.id}
+                </a>
+                <span class="meta"> checked {source.retrievedAt}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       )
     }
     <ProductAside />

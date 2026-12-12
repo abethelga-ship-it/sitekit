@@ -69,12 +69,14 @@ export const DEFAULT_MONETIZATION: Monetization = {
 };
 
 export const DEFAULT_THEME: ThemeTokens = {
-  colorBg: '#f6f4ef',
-  colorInk: '#1c1915',
-  colorMuted: '#5e584e',
-  colorLine: '#e3ddd2',
-  colorAccent: '#243f35',
-  colorAccentInk: '#f6f4ef',
+  colorBg: '#f7f5ee',
+  colorSurface: '#ffffff',
+  colorInk: '#1c231e',
+  colorMuted: '#5a635c',
+  colorLine: '#e4dfd2',
+  colorAccent: '#123524',
+  colorAccentInk: '#f7f5ee',
+  colorBrass: '#b59044',
   colorWarn: '#8a3412',
   fontSerif: '"Iowan Old Style", Palatino, Georgia, serif',
   fontSans: 'system-ui, sans-serif',
@@ -206,7 +208,7 @@ export function defineNiche(input: NicheInput): ResolvedNiche {
   }
 
   const theme: ThemeTokens = { ...DEFAULT_THEME, ...input.theme };
-  for (const key of ['colorBg', 'colorInk', 'colorMuted', 'colorLine', 'colorAccent', 'colorAccentInk', 'colorWarn'] as const) {
+  for (const key of ['colorBg', 'colorSurface', 'colorInk', 'colorMuted', 'colorLine', 'colorAccent', 'colorAccentInk', 'colorBrass', 'colorWarn'] as const) {
     if (!HEX.test(theme[key])) errors.push(`theme.${key} must be a #rrggbb color`);
   }
   if (badTheme(theme.fontSerif) || badTheme(theme.fontSans)) {
